@@ -30,6 +30,7 @@ from .protocol import (
 class DahuaPOE_Coordinator(DataUpdateCoordinator):
 
     def __init__(self, hass: HomeAssistant, config_entry):
+        self._lock = asyncio.Lock()
         self._ip = config_entry.data.get(CONF_IP_ADDRESS, None)
         self._password = config_entry.data[CONF_PASSWORD]
         self.protocol = config_entry.data.get(CONF_PROTOCOL, 0)
@@ -94,8 +95,9 @@ class DahuaPOE_Coordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> None:
         try:
-            async with asyncio.timeout(10):
-                await self.hass.async_add_executor_job(self._fetch_data)
+            async with self._lock:
+                async with asyncio.timeout(10):
+                    await self.hass.async_add_executor_job(self._fetch_data)
         except Exception as ex:
             self._uid = None
             self._uid_write = True
@@ -410,10 +412,11 @@ class DahuaPOE_Coordinator(DataUpdateCoordinator):
 
     async def _async_switch_poe(self, port: str, enable: bool) -> None:
         try:
-            async with asyncio.timeout(3):
-                return await self.hass.async_add_executor_job(
-                    self._switch_poe_local, port, enable
-                )
+            async with self._lock:
+                async with asyncio.timeout(3):
+                    return await self.hass.async_add_executor_job(
+                        self._switch_poe_local, port, enable
+                    )
         except Exception as ex:  # ApiError or TimeoutError
             self._uid = None
             self._uid_write = True
