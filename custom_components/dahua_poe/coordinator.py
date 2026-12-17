@@ -187,7 +187,7 @@ class DahuaPOE_Coordinator(DataUpdateCoordinator):
                 self._ip,
                 self._uid,
                 "thing.service.tspGetPortInfo",
-                {"offset": i, "len": n},
+                {"offset": i, "len": n-i},
             )
             if info is None:
                 raise ApiError(
@@ -203,7 +203,11 @@ class DahuaPOE_Coordinator(DataUpdateCoordinator):
                 ]
                 self.ports[port_name]["duplex_mode"] = port_info["actualDuplexMode"]
             n = info["total"]
-            i = info["dataListLength"]
+            if "curOffset" in info:
+                i = info["curOffset"]
+            else:
+                # Old behaviour with firmware V1.003.0000001.3.R.20260129
+                i += info["dataListLength"]
             if i >= n:
                 break
 

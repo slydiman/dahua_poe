@@ -279,8 +279,8 @@ def DahuaPOE_local_login1_get(ip: str, username: str, digest=None, url=_URL_LOGI
 
 
 _ERRORS = {
-    0x70000000: "OK",
-    1879048193: "com.InputInvalid",
+    1879048192: "OK", # 0x70000000
+    1879048193: "com.InputInvalid", # 0x70000001
     1894713611: "net.EnablePortFail",
     1894715905: "com.GetVlanFailTip",
     1894715913: "com.AggregatePortFailTip",
@@ -354,6 +354,8 @@ _ERRORS = {
     1879048194: "com.PasswordNoTureTip",
     1879048195: "com.LockedTryAgain",
     1879048236: "sys.SessionNumOverLimit",
+    1894713627: "com.EEELongDistancePoETip",
+    1894713628: "com.SpeedFlowControlTip",
 }
 
 
