@@ -370,13 +370,13 @@ def DahuaPOE_local_login1(ip: str, password: str):
     nonce = digest.get("nonce", None)
 
     if (
-        algorithm not in ["sha256", "Default", "MD5", "MD5-D", "DigestMD5-D"]
+        algorithm not in ["SHA-256", "sha256", "Default", "MD5", "MD5-D", "DigestMD5-D"]
         or qop is None
         or realm is None
         or nonce is None
     ):
         LOGGER.error(f"DahuaPOE_local_login1({ip}): Invalid digest {digest}")
-        return None, f"unknown algorithm {algorithm}"
+        return None, f"Unknown algorithm {algorithm}"
 
     url = f"GET:{_URL_LOGIN1}"
 
@@ -388,7 +388,7 @@ def DahuaPOE_local_login1(ip: str, password: str):
     digest["nc"] = a
     digest["cnonce"] = n
 
-    if algorithm == "sha256":
+    if algorithm in ["SHA-256", "sha256"]:
         p = (
             sha256(f"{_USERNAME}:{realm}:{password}".encode("utf-8"))
             .hexdigest()
